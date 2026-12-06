@@ -1,10 +1,23 @@
-# 🌌 VoidForum | Community Hub
+<p align="center">
+  <img src="docs/images/cover.png" alt="VoidForum: a nested discussion thread on a dark violet ground" width="100%">
+</p>
 
-![Java](https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?style=for-the-badge&logo=springboot)
-![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
-![CI](https://img.shields.io/github/actions/workflow/status/Lantieridev/voidForum/ci.yml?branch=main&style=for-the-badge&label=CI)
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-17-orange?style=flat-square&labelColor=0d0a1f&logo=openjdk" alt="Java">
+  <img src="https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?style=flat-square&labelColor=0d0a1f&logo=springboot" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&labelColor=0d0a1f&logo=mongodb" alt="MongoDB">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square&labelColor=0d0a1f" alt="License">
+  <img src="https://img.shields.io/github/actions/workflow/status/Lantieridev/voidForum/ci.yml?branch=main&style=flat-square&labelColor=0d0a1f&label=CI" alt="CI">
+</p>
+
+<p align="center">
+  <a href="#-project-overview">Project Overview</a> ·
+  <a href="#-tech-stack">Tech Stack</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-project-structure">Project Structure</a>
+</p>
+
+---
 
 > [!IMPORTANT]
 > **Technical Showcase:** This project is a full-stack community forum implementation utilizing a modern Reactive-ish approach with Spring Boot and MongoDB, developed as a core project for the Database II curriculum.
