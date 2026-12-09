@@ -1,5 +1,6 @@
 package com.voidforum.service;
 
+import com.voidforum.domain.model.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -22,6 +23,11 @@ public class JwtService {
         return extractClaim(token, Claims::getSubject);
     }
 
+    public String extractRole(String token) {
+        String role = extractClaim(token, claims -> claims.get("role", String.class));
+        return (role != null && !role.isBlank()) ? role : Role.USER.name();
+    }
+
     public boolean isTokenValid(String token, String username) {
         final String extractedUsername = extractUsername(token);
         return (extractedUsername.equals(username) && !isTokenExpired(token));
@@ -37,8 +43,14 @@ public class JwtService {
     }
 
     public String generateToken(String username) {
+        return generateToken(username, Role.USER);
+    }
+
+    public String generateToken(String username, Role role) {
+        HashMap<String, Object> claims = new HashMap<>();
+        claims.put("role", (role != null ? role : Role.USER).name());
         return Jwts.builder()
-                .claims(new HashMap<>())
+                .claims(claims)
                 .subject(username)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))

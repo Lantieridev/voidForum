@@ -1,6 +1,7 @@
 package com.voidforum.domain.service;
 
 import com.voidforum.domain.model.Post;
+import com.voidforum.domain.model.Role;
 import com.voidforum.domain.model.User;
 import com.voidforum.domain.port.in.PostUseCase;
 import com.voidforum.domain.port.out.CommentRepositoryPort;
@@ -152,13 +153,19 @@ public class PostServiceImpl implements PostUseCase {
         Post post = postRepositoryPort.findById(postId)
                 .orElseThrow(() -> new ResourceNotFoundException("Post no encontrado"));
 
-        if (!post.getAuthorUsername().equals(username)) {
+        if (!post.getAuthorUsername().equals(username) && !isModeratorOrAdmin(username)) {
             throw new ForbiddenException("No tienes permiso para borrar este post");
         }
 
         voteRepositoryPort.deleteAllByTargetIdAndTargetType(postId, "post");
         commentRepositoryPort.deleteAllByPostId(postId);
         postRepositoryPort.deleteById(postId);
+    }
+
+    private boolean isModeratorOrAdmin(String username) {
+        return userRepositoryPort.findByUsername(username)
+                .map(u -> u.getRole() == Role.MODERATOR || u.getRole() == Role.ADMIN)
+                .orElse(false);
     }
 
     @Override

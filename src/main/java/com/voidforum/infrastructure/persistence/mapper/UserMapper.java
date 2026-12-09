@@ -1,5 +1,6 @@
 package com.voidforum.infrastructure.persistence.mapper;
 
+import com.voidforum.domain.model.Role;
 import com.voidforum.domain.model.User;
 import com.voidforum.infrastructure.persistence.entity.UserDocument;
 
@@ -24,6 +25,7 @@ public class UserMapper {
                 .followingCount(entity.getFollowingCount())
                 .createdAt(entity.getCreatedAt())
                 .savedPosts(entity.getSavedPosts() != null ? new ArrayList<>(entity.getSavedPosts()) : new ArrayList<>())
+                .role(entity.getRole() != null ? entity.getRole() : Role.USER)
                 .build();
     }
 
@@ -44,6 +46,7 @@ public class UserMapper {
                 .followingCount(domain.getFollowingCount())
                 .createdAt(domain.getCreatedAt())
                 .savedPosts(domain.getSavedPosts() != null ? new ArrayList<>(domain.getSavedPosts()) : new ArrayList<>())
+                .role(domain.getRole() != null ? domain.getRole() : Role.USER)
                 .build();
     }
 }

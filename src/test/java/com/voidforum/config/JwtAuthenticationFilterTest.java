@@ -44,10 +44,14 @@ class JwtAuthenticationFilterTest {
         when(request.getHeader("Authorization")).thenReturn("Bearer valid-token");
         when(jwtService.extractUsername("valid-token")).thenReturn("martin");
         when(jwtService.isTokenValid("valid-token", "martin")).thenReturn(true);
+        when(jwtService.extractRole("valid-token")).thenReturn("MODERATOR");
 
         filter.doFilterInternal(request, response, chain);
 
         assertThat(SecurityContextHolder.getContext().getAuthentication().getName()).isEqualTo("martin");
+        assertThat(SecurityContextHolder.getContext().getAuthentication().getAuthorities())
+                .extracting("authority")
+                .containsExactly("ROLE_MODERATOR");
         verify(chain).doFilter(request, response);
     }
 

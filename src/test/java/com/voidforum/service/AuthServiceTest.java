@@ -63,7 +63,7 @@ class AuthServiceTest {
         User user = User.builder().id("user-1").username("martin").password("hashed").createdAt(LocalDateTime.now()).build();
         when(userRepositoryPort.findByUsername("martin")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("plaintext", "hashed")).thenReturn(true);
-        when(jwtService.generateToken("martin")).thenReturn("jwt-token");
+        when(jwtService.generateToken("martin", com.voidforum.domain.model.Role.USER)).thenReturn("jwt-token");
 
         Map<String, Object> result = authService.login(new UserLoginDto("martin", "plaintext"));
 
