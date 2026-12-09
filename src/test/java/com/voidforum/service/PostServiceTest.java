@@ -299,4 +299,28 @@ public class PostServiceTest {
         assertEquals(0, result.savedCount());
         verify(userRepositoryPort, never()).findById(any());
     }
+
+    @Test
+    void getAllPosts_sortsByTopNetVoteCount_includingNegativeScores() {
+        Post low = Post.builder().id("p-low").voteCount(-3).createdAt(LocalDateTime.now()).build();
+        Post high = Post.builder().id("p-high").voteCount(10).createdAt(LocalDateTime.now().minusDays(1)).build();
+        Post mid = Post.builder().id("p-mid").voteCount(2).createdAt(LocalDateTime.now()).build();
+        when(postRepositoryPort.findAll()).thenReturn(List.of(low, high, mid));
+
+        List<PostResponseDto> result = postService.getAllPosts("top");
+
+        assertEquals(List.of("p-high", "p-mid", "p-low"), result.stream().map(PostResponseDto::id).toList());
+    }
+
+    @Test
+    void getAllPosts_sortsByHotScore() {
+        LocalDateTime now = LocalDateTime.now();
+        Post oldLow = Post.builder().id("p-old-low").voteCount(2).createdAt(now.minusDays(5)).build();
+        Post recentHigh = Post.builder().id("p-recent-high").voteCount(10).createdAt(now.minusHours(1)).build();
+        when(postRepositoryPort.findAll()).thenReturn(List.of(oldLow, recentHigh));
+
+        List<PostResponseDto> result = postService.getAllPosts("hot");
+
+        assertEquals(List.of("p-recent-high", "p-old-low"), result.stream().map(PostResponseDto::id).toList());
+    }
 }

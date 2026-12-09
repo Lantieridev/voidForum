@@ -28,8 +28,8 @@ public class PostController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PostResponseDto>> getAllPosts() {
-        return ResponseEntity.ok(postUseCase.getAllPosts());
+    public ResponseEntity<List<PostResponseDto>> getAllPosts(@RequestParam(defaultValue = "new") String sort) {
+        return ResponseEntity.ok(postUseCase.getAllPosts(sort));
     }
 
     @GetMapping("/search")
@@ -68,12 +68,12 @@ public class PostController {
     }
 
     @GetMapping("/feed")
-    public ResponseEntity<List<PostResponseDto>> getFeed() {
+    public ResponseEntity<List<PostResponseDto>> getFeed(@RequestParam(defaultValue = "new") String sort) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         List<String> followingIds = userUseCase.getFollowingIds(username);
         if (followingIds == null || followingIds.isEmpty()) {
             return ResponseEntity.ok(Collections.emptyList());
         }
-        return ResponseEntity.ok(postUseCase.getFeed(followingIds));
+        return ResponseEntity.ok(postUseCase.getFeed(followingIds, sort));
     }
 }

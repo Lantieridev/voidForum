@@ -84,7 +84,25 @@ class VoteServiceTest {
 
         voteService.toggleVote("post-1", "u1", 1, "post");
 
-        verify(postRepositoryPort).save(argThat(p -> p.getVoteCount() == 2));
+        verify(postRepositoryPort).save(argThat(p -> p.getVoteCount() == 1));
+    }
+
+    @Test
+    void toggleVote_computesNegativeNetVoteCount_whenDownvotesExceedUpvotes() {
+        when(voteRepositoryPort.findByUserIdAndTargetIdAndTargetType("u1", "post-1", "post"))
+                .thenReturn(Optional.empty());
+        Post post = Post.builder().id("post-1").build();
+        when(postRepositoryPort.findById("post-1")).thenReturn(Optional.of(post));
+        when(voteRepositoryPort.findAllByTargetIdAndTargetType("post-1", "post")).thenReturn(List.of(
+                Vote.builder().value(1).build(),
+                Vote.builder().value(-1).build(),
+                Vote.builder().value(-1).build()
+        ));
+
+        Map<String, Object> result = voteService.toggleVote("post-1", "u1", -1, "post");
+
+        assertThat(result.get("voteCount")).isEqualTo(-1);
+        verify(postRepositoryPort).save(argThat(p -> p.getVoteCount() == -1));
     }
 
     @Test
@@ -122,25 +140,25 @@ class VoteServiceTest {
     // ── getPostVoteCount / getCommentVoteCount ──────────────────────────
 
     @Test
-    void getPostVoteCount_countsOnlyPositiveVotes() {
+    void getPostVoteCount_returnsNetVoteCount() {
         when(voteRepositoryPort.findAllByTargetIdAndTargetType("post-1", "post")).thenReturn(List.of(
                 Vote.builder().value(1).build(),
                 Vote.builder().value(1).build(),
                 Vote.builder().value(-1).build()
         ));
 
-        assertThat(voteService.getPostVoteCount("post-1")).isEqualTo(2);
+        assertThat(voteService.getPostVoteCount("post-1")).isEqualTo(1);
     }
 
     @Test
-    void getCommentVoteCount_countsOnlyPositiveVotes() {
+    void getCommentVoteCount_returnsNetVoteCount() {
         when(voteRepositoryPort.findAllByTargetIdAndTargetType("comment-1", "comment")).thenReturn(List.of(
                 Vote.builder().value(1).build(),
                 Vote.builder().value(-1).build(),
                 Vote.builder().value(-1).build()
         ));
 
-        assertThat(voteService.getCommentVoteCount("comment-1")).isEqualTo(1);
+        assertThat(voteService.getCommentVoteCount("comment-1")).isEqualTo(-1);
     }
 
     // ── getUserVote ─────────────────────────────────────────────────────

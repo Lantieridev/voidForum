@@ -45,12 +45,13 @@ public class PostServiceImpl implements PostUseCase {
 
     @Override
     public List<PostResponseDto> getAllPosts() {
+        return getAllPosts("new");
+    }
+
+    @Override
+    public List<PostResponseDto> getAllPosts(String sort) {
         return postRepositoryPort.findAll().stream()
-                .sorted((p1, p2) -> {
-                    if (p1.getCreatedAt() == null) return 1;
-                    if (p2.getCreatedAt() == null) return -1;
-                    return p2.getCreatedAt().compareTo(p1.getCreatedAt());
-                })
+                .sorted(postComparator(sort))
                 .map(this::mapToResponseDto)
                 .collect(Collectors.toList());
     }
@@ -85,14 +86,49 @@ public class PostServiceImpl implements PostUseCase {
 
     @Override
     public List<PostResponseDto> getFeed(List<String> followingIds) {
+        return getFeed(followingIds, "new");
+    }
+
+    @Override
+    public List<PostResponseDto> getFeed(List<String> followingIds, String sort) {
         return postRepositoryPort.findByAuthorIdIn(followingIds).stream()
-                .sorted((p1, p2) -> {
-                    if (p1.getCreatedAt() == null) return 1;
-                    if (p2.getCreatedAt() == null) return -1;
-                    return p2.getCreatedAt().compareTo(p1.getCreatedAt());
-                })
+                .sorted(postComparator(sort))
                 .map(this::mapToResponseDto)
                 .collect(Collectors.toList());
+    }
+
+    private java.util.Comparator<Post> postComparator(String sort) {
+        String mode = sort == null ? "new" : sort.toLowerCase();
+        java.util.Comparator<Post> byNewest = (p1, p2) -> {
+            if (p1.getCreatedAt() == null && p2.getCreatedAt() == null) return 0;
+            if (p1.getCreatedAt() == null) return 1;
+            if (p2.getCreatedAt() == null) return -1;
+            return p2.getCreatedAt().compareTo(p1.getCreatedAt());
+        };
+
+        if ("top".equals(mode)) {
+            return java.util.Comparator
+                    .comparingInt((Post p) -> p.getVoteCount() != null ? p.getVoteCount() : 0)
+                    .reversed()
+                    .thenComparing(byNewest);
+        }
+        if ("hot".equals(mode)) {
+            return java.util.Comparator
+                    .comparingDouble(this::hotScore)
+                    .reversed()
+                    .thenComparing(byNewest);
+        }
+        return byNewest;
+    }
+
+    private double hotScore(Post post) {
+        int score = post.getVoteCount() != null ? post.getVoteCount() : 0;
+        double order = Math.log10(Math.max(Math.abs(score), 1));
+        int sign = Integer.compare(score, 0);
+        long seconds = post.getCreatedAt() != null
+                ? post.getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC)
+                : 0L;
+        return order + (sign * (seconds / 45000.0));
     }
 
     @Override
