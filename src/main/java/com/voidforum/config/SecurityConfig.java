@@ -69,6 +69,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/votes/user").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/votes/**").authenticated()
 
+                        // Notifications: siempre requieren sesión.
+                        .requestMatchers("/api/notifications/**").authenticated()
+
                         .anyRequest().permitAll()
                 )
                 .exceptionHandling(handling -> handling.authenticationEntryPoint(authenticationEntryPoint))
