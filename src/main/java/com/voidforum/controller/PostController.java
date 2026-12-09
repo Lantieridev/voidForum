@@ -2,6 +2,7 @@ package com.voidforum.controller;
 
 import com.voidforum.domain.port.in.PostUseCase;
 import com.voidforum.domain.port.in.UserUseCase;
+import com.voidforum.dto.PagedResponseDto;
 import com.voidforum.dto.PostCreateDto;
 import com.voidforum.dto.PostResponseDto;
 import lombok.RequiredArgsConstructor;
@@ -28,28 +29,43 @@ public class PostController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PostResponseDto>> getAllPosts(@RequestParam(defaultValue = "new") String sort) {
-        return ResponseEntity.ok(postUseCase.getAllPosts(sort));
+    public ResponseEntity<PagedResponseDto<PostResponseDto>> getAllPosts(
+            @RequestParam(defaultValue = "new") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(postUseCase.getAllPosts(sort, page, size));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<PostResponseDto>> searchPosts(@RequestParam String q) {
-        return ResponseEntity.ok(postUseCase.searchPosts(q));
+    public ResponseEntity<PagedResponseDto<PostResponseDto>> searchPosts(
+            @RequestParam String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(postUseCase.searchPosts(q, page, size));
     }
 
     @GetMapping("/search/by-tag")
-    public ResponseEntity<List<PostResponseDto>> searchByTag(@RequestParam String tag) {
-        return ResponseEntity.ok(postUseCase.searchByTag(tag));
+    public ResponseEntity<PagedResponseDto<PostResponseDto>> searchByTag(
+            @RequestParam String tag,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(postUseCase.searchByTag(tag, page, size));
     }
 
     @GetMapping("/search/by-author")
-    public ResponseEntity<List<PostResponseDto>> searchByAuthor(@RequestParam String username) {
-        return ResponseEntity.ok(postUseCase.searchByAuthor(username));
+    public ResponseEntity<PagedResponseDto<PostResponseDto>> searchByAuthor(
+            @RequestParam String username,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(postUseCase.searchByAuthor(username, page, size));
     }
 
     @GetMapping("/search/by-content")
-    public ResponseEntity<List<PostResponseDto>> searchByContent(@RequestParam String content) {
-        return ResponseEntity.ok(postUseCase.searchByContent(content));
+    public ResponseEntity<PagedResponseDto<PostResponseDto>> searchByContent(
+            @RequestParam String content,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(postUseCase.searchByContent(content, page, size));
     }
 
     @DeleteMapping("/{id}")
@@ -68,12 +84,15 @@ public class PostController {
     }
 
     @GetMapping("/feed")
-    public ResponseEntity<List<PostResponseDto>> getFeed(@RequestParam(defaultValue = "new") String sort) {
+    public ResponseEntity<PagedResponseDto<PostResponseDto>> getFeed(
+            @RequestParam(defaultValue = "new") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         List<String> followingIds = userUseCase.getFollowingIds(username);
         if (followingIds == null || followingIds.isEmpty()) {
-            return ResponseEntity.ok(Collections.emptyList());
+            return ResponseEntity.ok(new PagedResponseDto<>(Collections.emptyList(), Math.max(0, page), Math.min(50, Math.max(1, size)), 0, 0));
         }
-        return ResponseEntity.ok(postUseCase.getFeed(followingIds, sort));
+        return ResponseEntity.ok(postUseCase.getFeed(followingIds, sort, page, size));
     }
 }

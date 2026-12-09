@@ -353,4 +353,24 @@ public class PostServiceTest {
 
         assertEquals("Legacy content without a title", result.title());
     }
+
+    @Test
+    void getAllPosts_paginatesWithDefaultsMaxSizeAndBeyondRange() {
+        List<Post> posts = java.util.stream.IntStream.range(0, 5)
+                .mapToObj(i -> Post.builder().id("p" + i).content("c" + i).createdAt(LocalDateTime.now().minusMinutes(i)).build())
+                .toList();
+        when(postRepositoryPort.findAll()).thenReturn(posts);
+
+        var page0 = postService.getAllPosts("new", 0, 2);
+        assertEquals(2, page0.content().size());
+        assertEquals(5, page0.totalElements());
+        assertEquals(3, page0.totalPages());
+
+        var lastPartial = postService.getAllPosts("new", 2, 2);
+        assertEquals(1, lastPartial.content().size());
+
+        var beyond = postService.getAllPosts("new", 10, 2);
+        assertEquals(0, beyond.content().size());
+        assertEquals(5, beyond.totalElements());
+    }
 }

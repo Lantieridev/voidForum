@@ -8,6 +8,7 @@ import com.voidforum.domain.port.out.CommentRepositoryPort;
 import com.voidforum.domain.port.out.PostRepositoryPort;
 import com.voidforum.domain.port.out.UserRepositoryPort;
 import com.voidforum.domain.port.out.VoteRepositoryPort;
+import com.voidforum.dto.PagedResponseDto;
 import com.voidforum.dto.PostCreateDto;
 import com.voidforum.dto.PostResponseDto;
 import com.voidforum.exception.ForbiddenException;
@@ -43,6 +44,50 @@ public class PostServiceImpl implements PostUseCase {
                 .build();
 
         return mapToResponseDto(postRepositoryPort.save(post));
+    }
+
+    private static final int MAX_PAGE_SIZE = 50;
+
+    @Override
+    public PagedResponseDto<PostResponseDto> getAllPosts(String sort, int page, int size) {
+        return paginate(getAllPosts(sort), page, size);
+    }
+
+    @Override
+    public PagedResponseDto<PostResponseDto> searchPosts(String query, int page, int size) {
+        return paginate(searchPosts(query), page, size);
+    }
+
+    @Override
+    public PagedResponseDto<PostResponseDto> searchByTag(String tag, int page, int size) {
+        return paginate(searchByTag(tag), page, size);
+    }
+
+    @Override
+    public PagedResponseDto<PostResponseDto> searchByAuthor(String username, int page, int size) {
+        return paginate(searchByAuthor(username), page, size);
+    }
+
+    @Override
+    public PagedResponseDto<PostResponseDto> searchByContent(String content, int page, int size) {
+        return paginate(searchByContent(content), page, size);
+    }
+
+    @Override
+    public PagedResponseDto<PostResponseDto> getFeed(List<String> followingIds, String sort, int page, int size) {
+        return paginate(getFeed(followingIds, sort), page, size);
+    }
+
+    private PagedResponseDto<PostResponseDto> paginate(List<PostResponseDto> items, int page, int size) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(MAX_PAGE_SIZE, Math.max(1, size));
+        long totalElements = items.size();
+        int totalPages = totalElements == 0 ? 0 : (int) Math.ceil((double) totalElements / safeSize);
+        int fromIndex = safePage * safeSize;
+        List<PostResponseDto> content = fromIndex >= items.size()
+                ? List.of()
+                : items.subList(fromIndex, Math.min(fromIndex + safeSize, items.size()));
+        return new PagedResponseDto<>(content, safePage, safeSize, totalElements, totalPages);
     }
 
     @Override
