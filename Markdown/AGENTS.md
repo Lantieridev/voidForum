@@ -13,11 +13,21 @@
 voidForum/
 ├── src/main/java/com/voidforum/
 │   ├── VoidForumApplication.java
-│   ├── config/           # CORS, Security
-│   ├── controller/       # REST endpoints
-│   ├── model/           # Entities (User, Post, Comment, Vote)
-│   ├── repository/      # MongoRepository interfaces
-│   └── service/         # Business logic
+│   ├── config/           # CORS, Security, JWT filter
+│   ├── controller/       # REST endpoints (thin adapters)
+│   ├── domain/
+│   │   ├── model/        # Domain entities (User, Post, Comment, Vote, Notification)
+│   │   ├── port/in/      # Use-case interfaces
+│   │   ├── port/out/     # Repository port interfaces
+│   │   └── service/      # Domain service implementations
+│   ├── dto/              # Request/Response DTOs (incl. PagedResponseDto)
+│   ├── exception/        # Domain & HTTP exceptions
+│   ├── infrastructure/persistence/
+│   │   ├── adapter/      # Port implementations
+│   │   ├── entity/       # MongoDB @Document classes
+│   │   ├── mapper/       # Domain <-> Document mappers
+│   │   └── mongo/        # Spring Data MongoRepository interfaces
+│   └── service/          # Infrastructure services (JwtService)
 ├── src/main/resources/
 │   └── application.properties
 ├── src/test/java/        # Tests

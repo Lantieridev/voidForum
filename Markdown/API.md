@@ -400,3 +400,53 @@ curl -X POST http://localhost:8080/api/auth/login \
 curl -X GET http://localhost:8080/api/posts \
   -H "Authorization: Bearer <token>"
 ```
+
+## Current Endpoints Reference (Hexagonal Architecture)
+
+All post listing, search, and feed endpoints return `PagedResponseDto<PostResponseDto>`:
+
+```json
+{
+  "content": [
+    {
+      "id": "...",
+      "content": "...",
+      "authorUsername": "...",
+      "authorId": "...",
+      "tags": ["..."],
+      "voteCount": 0,
+      "commentCount": 0,
+      "createdAt": "2026-01-01T00:00:00",
+      "savedCount": 0,
+      "authorDisplayName": "...",
+      "title": "..."
+    }
+  ],
+  "page": 0,
+  "size": 20,
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
+### Posts
+- `GET /api/posts?sort=new|top|hot&page=0&size=20` (max `size`: 50)
+- `GET /api/posts/feed?sort=new|top|hot&page=0&size=20`
+- `GET /api/posts/search?q=...&page=0&size=20`
+- `GET /api/posts/search/by-tag?tag=...&page=0&size=20`
+- `GET /api/posts/search/by-author?username=...&page=0&size=20`
+- `GET /api/posts/search/by-content?content=...&page=0&size=20`
+- `POST /api/posts` / `PUT /api/posts/{id}` — body: `{ "title": "...", "content": "...", "tags": ["..."] }`
+- `DELETE /api/posts/{id}` — author, `MODERATOR`, or `ADMIN`
+
+### Users & Follow / Saved
+- `POST /api/users/{id}/follow`
+- `GET /api/users/{id}/followers`
+- `GET /api/users/{id}/following`
+- `GET /api/users/{id}/isfollowing`
+- `GET /api/users/me/following`
+- `POST /api/users/saved/{postId}` / `GET /api/users/saved`
+
+### Notifications
+- `GET /api/notifications`
+- `PUT /api/notifications/{id}/read`
