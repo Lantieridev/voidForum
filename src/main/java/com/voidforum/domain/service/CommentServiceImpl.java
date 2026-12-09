@@ -1,9 +1,11 @@
 package com.voidforum.domain.service;
 
 import com.voidforum.domain.model.Comment;
+import com.voidforum.domain.model.NotificationType;
 import com.voidforum.domain.model.Role;
 import com.voidforum.domain.model.User;
 import com.voidforum.domain.port.in.CommentUseCase;
+import com.voidforum.domain.port.in.NotificationUseCase;
 import com.voidforum.domain.port.out.CommentRepositoryPort;
 import com.voidforum.domain.port.out.PostRepositoryPort;
 import com.voidforum.domain.port.out.UserRepositoryPort;
@@ -32,6 +34,7 @@ public class CommentServiceImpl implements CommentUseCase {
     private final PostRepositoryPort postRepositoryPort;
     private final UserRepositoryPort userRepositoryPort;
     private final VoteRepositoryPort voteRepositoryPort;
+    private final NotificationUseCase notificationUseCase;
 
     @Override
     public CommentResponseDto createComment(CommentCreateDto request, String username) {
@@ -65,7 +68,42 @@ public class CommentServiceImpl implements CommentUseCase {
             });
         }
 
+        if (notificationUseCase != null) {
+            postRepositoryPort.findById(request.getPostId()).ifPresent(post ->
+                    notificationUseCase.createNotification(
+                            post.getAuthorUsername(),
+                            author.getUsername(),
+                            NotificationType.COMMENT,
+                            post.getId(),
+                            "post",
+                            author.getUsername() + " commented on your post"
+                    )
+            );
+            notifyMentions(saved.getContent(), author.getUsername(), request.getPostId());
+        }
+
         return mapToResponseDto(saved, author.getId());
+    }
+
+    private void notifyMentions(String content, String actorUsername, String postId) {
+        if (content == null || content.isBlank()) {
+            return;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("@([A-Za-z0-9_.-]+)").matcher(content);
+        java.util.Set<String> mentioned = new java.util.HashSet<>();
+        while (matcher.find()) {
+            mentioned.add(matcher.group(1));
+        }
+        for (String targetUsername : mentioned) {
+            notificationUseCase.createNotification(
+                    targetUsername,
+                    actorUsername,
+                    NotificationType.MENTION,
+                    postId,
+                    "post",
+                    actorUsername + " mentioned you in a comment"
+            );
+        }
     }
 
     @Override

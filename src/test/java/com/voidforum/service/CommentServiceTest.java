@@ -32,7 +32,7 @@ class CommentServiceTest {
     private final UserRepositoryPort userRepositoryPort = mock(UserRepositoryPort.class);
     private final VoteRepositoryPort voteRepositoryPort = mock(VoteRepositoryPort.class);
     private final CommentServiceImpl commentService =
-            new CommentServiceImpl(commentRepositoryPort, postRepositoryPort, userRepositoryPort, voteRepositoryPort);
+            new CommentServiceImpl(commentRepositoryPort, postRepositoryPort, userRepositoryPort, voteRepositoryPort, null);
 
     // ── createComment ───────────────────────────────────────────────────
 

@@ -1,8 +1,10 @@
 package com.voidforum.domain.service;
 
+import com.voidforum.domain.model.NotificationType;
 import com.voidforum.domain.model.Post;
 import com.voidforum.domain.model.User;
 import com.voidforum.domain.model.Vote;
+import com.voidforum.domain.port.in.NotificationUseCase;
 import com.voidforum.domain.port.in.VoteUseCase;
 import com.voidforum.domain.port.out.PostRepositoryPort;
 import com.voidforum.domain.port.out.UserRepositoryPort;
@@ -24,6 +26,7 @@ public class VoteServiceImpl implements VoteUseCase {
     private final VoteRepositoryPort voteRepositoryPort;
     private final UserRepositoryPort userRepositoryPort;
     private final PostRepositoryPort postRepositoryPort;
+    private final NotificationUseCase notificationUseCase;
 
     @Override
     @Transactional
@@ -59,6 +62,21 @@ public class VoteServiceImpl implements VoteUseCase {
 
         int voteCount = getVoteCount(targetId, targetType);
         int userVote = (previousValue == newValue) ? 0 : newValue;
+
+        if (userVote > 0 && "post".equals(targetType) && notificationUseCase != null) {
+            userRepositoryPort.findById(userId).ifPresent(actor ->
+                    postRepositoryPort.findById(targetId).ifPresent(post ->
+                            notificationUseCase.createNotification(
+                                    post.getAuthorUsername(),
+                                    actor.getUsername(),
+                                    NotificationType.LIKE,
+                                    post.getId(),
+                                    "post",
+                                    actor.getUsername() + " liked your post"
+                            )
+                    )
+            );
+        }
 
         return Map.of(
                 "voteCount", voteCount,

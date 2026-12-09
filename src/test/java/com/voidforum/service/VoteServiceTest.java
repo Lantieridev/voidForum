@@ -22,7 +22,7 @@ class VoteServiceTest {
     private final VoteRepositoryPort voteRepositoryPort = mock(VoteRepositoryPort.class);
     private final UserRepositoryPort userRepositoryPort = mock(UserRepositoryPort.class);
     private final PostRepositoryPort postRepositoryPort = mock(PostRepositoryPort.class);
-    private final VoteServiceImpl voteService = new VoteServiceImpl(voteRepositoryPort, userRepositoryPort, postRepositoryPort);
+    private final VoteServiceImpl voteService = new VoteServiceImpl(voteRepositoryPort, userRepositoryPort, postRepositoryPort, null);
 
     // ── toggleVote ──────────────────────────────────────────────────────
 
