@@ -169,26 +169,17 @@ git push
 ```
 src/main/java/com/voidforum/
 ├── VoidForumApplication.java    # Main class
-├── config/
-│   └── SecurityConfig.java      # JWT config
-├── controller/
-│   ├── AuthController.java
-│   ├── PostController.java
-│   └── CommentController.java
-├── model/
-│   ├── User.java
-│   ├── Post.java
-│   ├── Comment.java
-│   └── Vote.java
-├── repository/
-│   ├── UserRepository.java
-│   ├── PostRepository.java
-│   ├── CommentRepository.java
-│   └── VoteRepository.java
-└── service/
-    ├── AuthService.java
-    ├── PostService.java
-    └── CommentService.java
+├── config/                      # SecurityConfig, JwtAuthenticationFilter, CorsConfig
+├── controller/                  # REST controllers (Auth, Post, Comment, Vote, User, Notification)
+├── domain/
+│   ├── model/                   # Pure domain models (User, Post, Comment, Vote, Notification, Role)
+│   ├── port/in/                 # Inbound use-case ports
+│   ├── port/out/                # Outbound repository ports
+│   └── service/                 # Use-case implementations
+├── dto/                         # Request/response DTOs
+├── exception/                   # Custom exceptions & handler
+├── infrastructure/persistence/  # MongoDB documents, mappers, Spring Data repos, adapters
+└── service/                     # JwtService
 ```
 
 ## Debugging
