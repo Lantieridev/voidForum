@@ -13,5 +13,6 @@ public record PostResponseDto(
         int commentCount,
         LocalDateTime createdAt,
         int savedCount,
-        String authorDisplayName
+        String authorDisplayName,
+        String title
 ) {}

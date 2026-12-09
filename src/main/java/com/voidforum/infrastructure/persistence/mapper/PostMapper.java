@@ -11,6 +11,7 @@ public class PostMapper {
         if (entity == null) return null;
         return Post.builder()
                 .id(entity.getId())
+                .title(entity.getTitle())
                 .content(entity.getContent())
                 .authorUsername(entity.getAuthorUsername())
                 .authorId(entity.getAuthorId())
@@ -26,6 +27,7 @@ public class PostMapper {
         if (domain == null) return null;
         return PostDocument.builder()
                 .id(domain.getId())
+                .title(domain.getTitle())
                 .content(domain.getContent())
                 .authorUsername(domain.getAuthorUsername())
                 .authorId(domain.getAuthorId())

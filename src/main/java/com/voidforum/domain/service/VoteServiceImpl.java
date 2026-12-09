@@ -117,7 +117,8 @@ public class VoteServiceImpl implements VoteUseCase {
                             post.getCommentCount() != null ? post.getCommentCount() : 0,
                             post.getCreatedAt(),
                             post.getSavedCount() != null ? post.getSavedCount() : 0,
-                            authorDisplayName
+                            authorDisplayName,
+                            post.getTitle()
                     );
                 })
                 .collect(Collectors.toList());
@@ -141,7 +142,8 @@ public class VoteServiceImpl implements VoteUseCase {
                             post.getCommentCount() != null ? post.getCommentCount() : 0,
                             post.getCreatedAt(),
                             post.getSavedCount() != null ? post.getSavedCount() : 0,
-                            authorDisplayName
+                            authorDisplayName,
+                            post.getTitle()
                     );
                 })
                 .collect(Collectors.toList());
@@ -169,7 +171,8 @@ public class VoteServiceImpl implements VoteUseCase {
                                 post.getCommentCount() != null ? post.getCommentCount() : 0,
                                 post.getCreatedAt(),
                                 post.getSavedCount() != null ? post.getSavedCount() : 0,
-                                authorDisplayName
+                                authorDisplayName,
+                                post.getTitle()
                         );
                     })
                     .collect(Collectors.toList());

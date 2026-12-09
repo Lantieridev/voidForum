@@ -37,6 +37,9 @@ function render() {
       <form id="createPostForm" class="post-form">
         <div class="form-group">
           <label for="postContent">¿Qué estás pensando?</label>
+          <input type="text" id="postTitle" name="title" placeholder="Título..." maxlength="150" />
+        </div>
+        <div class="form-group">
           <textarea id="postContent" name="content" required placeholder="Escribe tu post aquí..." rows="5"></textarea>
         </div>
         <div class="form-group">
@@ -132,6 +135,7 @@ function attachEvents() {
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    const title = document.getElementById('postTitle')?.value.trim() || '';
     const content = document.getElementById('postContent').value.trim();
     const tagsInputValue = document.getElementById('postTags').value;
     const tags = parseTags(tagsInputValue);
@@ -151,7 +155,7 @@ function attachEvents() {
     errorDiv.style.display = 'none';
 
     try {
-      await postsApi.create(content, tags);
+      await postsApi.create(content, tags, title);
       closeCreatePostModal();
       if (typeof window.refreshPosts === 'function') {
         window.refreshPosts();

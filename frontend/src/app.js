@@ -290,6 +290,7 @@ function createPostCard(post, showActions = true) {
           </div>
         ` : ''}
       </div>
+      ${post.title ? `<h3 class="post-title">${post.title}</h3>` : ''}
       <div class="post-content">${post.content}</div>
       ${post.tags?.length > 0 ? `
         <div class="post-tags">
@@ -1164,6 +1165,7 @@ function renderPostDetail(postId) {
             </div>
           ` : ''}
         </div>
+        ${post.title ? `<h2 class="post-title">${post.title}</h2>` : ''}
         <div class="post-content">${post.content}</div>
         ${post.tags?.length > 0 ? `
           <div class="post-tags">

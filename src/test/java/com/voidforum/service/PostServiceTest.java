@@ -323,4 +323,34 @@ public class PostServiceTest {
 
         assertEquals(List.of("p-recent-high", "p-old-low"), result.stream().map(PostResponseDto::id).toList());
     }
+
+    @Test
+    void createPost_persistsTitle() {
+        User author = User.builder().id("u1").username("martin").displayName("Martin").build();
+        when(userRepositoryPort.findByUsername("martin")).thenReturn(Optional.of(author));
+        when(postRepositoryPort.save(any(Post.class))).thenAnswer(inv -> {
+            Post p = inv.getArgument(0);
+            p.setId("p-new");
+            return p;
+        });
+
+        PostCreateDto dto = new PostCreateDto();
+        dto.setTitle("My Post Title");
+        dto.setContent("Post body");
+        dto.setTags(List.of("java"));
+
+        PostResponseDto result = postService.createPost(dto, "martin");
+
+        assertEquals("My Post Title", result.title());
+    }
+
+    @Test
+    void mapToResponseDto_derivesTitleFallback_whenTitleIsMissing() {
+        Post legacy = Post.builder().id("p-legacy").content("Legacy content without a title").build();
+        when(postRepositoryPort.findAll()).thenReturn(List.of(legacy));
+
+        PostResponseDto result = postService.getAllPosts().get(0);
+
+        assertEquals("Legacy content without a title", result.title());
+    }
 }

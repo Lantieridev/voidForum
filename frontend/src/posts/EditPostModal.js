@@ -43,6 +43,9 @@ function render() {
       <form id="editPostForm" class="post-form">
         <div class="form-group">
           <label for="editPostContent">Contenido</label>
+          <input type="text" id="editPostTitle" name="title" placeholder="Título..." maxlength="150" value="${currentPost.title || ''}" />
+        </div>
+        <div class="form-group">
           <textarea id="editPostContent" name="content" required placeholder="Escribe tu post aquí..." rows="5">${currentPost.content || ''}</textarea>
         </div>
         <div class="form-group">
@@ -139,6 +142,7 @@ function attachEvents() {
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    const title = document.getElementById('editPostTitle')?.value.trim() || '';
     const content = document.getElementById('editPostContent').value.trim();
     const tagsInputValue = document.getElementById('editPostTags').value;
     const tags = parseTags(tagsInputValue);
@@ -158,7 +162,7 @@ function attachEvents() {
     errorDiv.style.display = 'none';
 
     try {
-      await postsApi.update(currentPost.id, content, tags);
+      await postsApi.update(currentPost.id, content, tags, title);
       closeEditPostModal();
       if (typeof window.refreshPosts === 'function') {
         window.refreshPosts();

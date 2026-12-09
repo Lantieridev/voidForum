@@ -21,6 +21,9 @@ public class PostDocument {
     @Id
     private String id;
 
+    @TextIndexed(weight = 2)
+    private String title;
+
     @TextIndexed(weight = 1)
     private String content;
 

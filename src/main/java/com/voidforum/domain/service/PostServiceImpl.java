@@ -34,6 +34,7 @@ public class PostServiceImpl implements PostUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
         Post post = Post.builder()
+                .title(request.getTitle())
                 .content(request.getContent())
                 .tags(request.getTags())
                 .authorId(author.getId())
@@ -141,6 +142,9 @@ public class PostServiceImpl implements PostUseCase {
             throw new ForbiddenException("No tenés permiso para editar este post");
         }
 
+        if (postRequest.getTitle() != null) {
+            post.setTitle(postRequest.getTitle());
+        }
         post.setContent(postRequest.getContent());
         post.setTags(postRequest.getTags());
 
@@ -211,9 +215,12 @@ public class PostServiceImpl implements PostUseCase {
             }
         }
 
+        String content = post.getContent() != null ? post.getContent() : "";
+        String title = resolveTitle(post.getTitle(), content);
+
         return new PostResponseDto(
                 post.getId(),
-                post.getContent() != null ? post.getContent() : "",
+                content,
                 post.getAuthorUsername() != null ? post.getAuthorUsername() : "Unknown",
                 post.getAuthorId() != null ? post.getAuthorId() : "",
                 post.getTags() != null ? post.getTags() : List.of(),
@@ -221,7 +228,19 @@ public class PostServiceImpl implements PostUseCase {
                 post.getCommentCount() != null ? post.getCommentCount() : 0,
                 post.getCreatedAt() != null ? post.getCreatedAt() : LocalDateTime.now(),
                 post.getSavedCount() != null ? post.getSavedCount() : 0,
-                authorDisplayName
+                authorDisplayName,
+                title
         );
+    }
+
+    private String resolveTitle(String title, String content) {
+        if (title != null && !title.isBlank()) {
+            return title;
+        }
+        if (content == null || content.isBlank()) {
+            return "";
+        }
+        String trimmed = content.trim();
+        return trimmed.length() <= 80 ? trimmed : trimmed.substring(0, 80) + "...";
     }
 }
