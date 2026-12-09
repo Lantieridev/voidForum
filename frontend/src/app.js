@@ -281,10 +281,10 @@ function createPostCard(post, showActions = true) {
         </div>
         ${isAuthor && showActions ? `
           <div class="post-owner-actions">
-            <button class="owner-action-btn edit-btn" data-post-id="${post.id}" onclick="event.stopPropagation(); window.handleEditPost('${post.id}')" title="Editar">
+            <button class="owner-action-btn edit-btn" data-post-id="${post.id}" onclick="event.stopPropagation(); window.handleEditPost('${post.id}')" title="Editar" aria-label="Editar publicación">
               ${icons.edit}
             </button>
-            <button class="owner-action-btn delete-btn" data-post-id="${post.id}" onclick="event.stopPropagation(); window.handleDeletePost('${post.id}')" title="Eliminar">
+            <button class="owner-action-btn delete-btn" data-post-id="${post.id}" onclick="event.stopPropagation(); window.handleDeletePost('${post.id}')" title="Eliminar" aria-label="Eliminar publicación">
               ${icons.trash}
             </button>
           </div>
@@ -298,18 +298,18 @@ function createPostCard(post, showActions = true) {
       ` : ''}
       ${showActions ? `
         <div class="post-actions">
-          <button class="action-btn vote-up ${voteState === 1 ? 'active' : ''}" data-post-id="${post.id}" data-vote="1" onclick="event.stopPropagation(); window.handleVote('${post.id}', 1)">
+          <button class="action-btn vote-up ${voteState === 1 ? 'active' : ''}" data-post-id="${post.id}" data-vote="1" aria-label="Votar positivo" aria-pressed="${voteState === 1 ? 'true' : 'false'}" onclick="event.stopPropagation(); window.handleVote('${post.id}', 1)">
             ${icons.like}
             <span>${post.voteCount || 0}</span>
           </button>
-          <button class="action-btn vote-down ${voteState === -1 ? 'active' : ''}" data-post-id="${post.id}" data-vote="-1" onclick="event.stopPropagation(); window.handleVote('${post.id}', -1)">
+          <button class="action-btn vote-down ${voteState === -1 ? 'active' : ''}" data-post-id="${post.id}" data-vote="-1" aria-label="Votar negativo" aria-pressed="${voteState === -1 ? 'true' : 'false'}" onclick="event.stopPropagation(); window.handleVote('${post.id}', -1)">
             ${icons.dislike}
           </button>
-          <button class="action-btn comment-btn" data-post-id="${post.id}" onclick="event.stopPropagation(); window.handleComment('${post.id}')">
+          <button class="action-btn comment-btn" data-post-id="${post.id}" aria-label="Comentarios" onclick="event.stopPropagation(); window.handleComment('${post.id}')">
             ${icons.message}
             <span>${post.commentCount || 0}</span>
           </button>
-          <button class="action-btn save-btn ${isSaved ? 'active' : ''}" data-post-id="${post.id}" onclick="event.stopPropagation(); window.handleSave('${post.id}')">
+          <button class="action-btn save-btn ${isSaved ? 'active' : ''}" data-post-id="${post.id}" aria-label="Guardar publicación" aria-pressed="${isSaved ? 'true' : 'false'}" onclick="event.stopPropagation(); window.handleSave('${post.id}')">
             ${isSaved ? icons.bookmarkFilled : icons.bookmark}
             <span>${savedCount}</span>
           </button>
@@ -865,11 +865,13 @@ window.handleVote = async (postId, vote) => {
 function updateVoteUI(postId) {
   document.querySelectorAll(`[data-post-id="${postId}"].vote-up, [data-post-id="${postId}"].vote-down`).forEach(b => {
     b.classList.remove('active');
+    b.setAttribute('aria-pressed', 'false');
   });
 
   if (userVotes[postId] !== 0) {
     const activeBtn = document.querySelector(`[data-post-id="${postId}"][data-vote="${userVotes[postId]}"]`);
     activeBtn?.classList.add('active');
+    activeBtn?.setAttribute('aria-pressed', 'true');
   }
 }
 
@@ -1008,11 +1010,11 @@ function createCommentCard(comment, postId) {
         </div>
         <p class="comment-text">${comment.content}</p>
         <div class="comment-actions">
-          <button class="comment-action vote-up ${userVote === 1 ? 'active' : ''}" onclick="event.stopPropagation(); window.toggleCommentVote('${comment.id}', 1, '${postId}')">
+          <button class="comment-action vote-up ${userVote === 1 ? 'active' : ''}" aria-label="Votar positivo comentario" aria-pressed="${userVote === 1 ? 'true' : 'false'}" onclick="event.stopPropagation(); window.toggleCommentVote('${comment.id}', 1, '${postId}')">
             ${icons.like}
             <span>${comment.voteCount || 0}</span>
           </button>
-          <button class="comment-action vote-down ${userVote === -1 ? 'active' : ''}" onclick="event.stopPropagation(); window.toggleCommentVote('${comment.id}', -1, '${postId}')">
+          <button class="comment-action vote-down ${userVote === -1 ? 'active' : ''}" aria-label="Votar negativo comentario" aria-pressed="${userVote === -1 ? 'true' : 'false'}" onclick="event.stopPropagation(); window.toggleCommentVote('${comment.id}', -1, '${postId}')">
             ${icons.dislike}
           </button>
           <button class="comment-action reply-btn" onclick="event.stopPropagation(); window.toggleReplyForm('${comment.id}')">
@@ -1153,10 +1155,10 @@ function renderPostDetail(postId) {
           </div>
           ${isAuthor ? `
             <div class="post-owner-actions">
-              <button class="owner-action-btn edit-btn" data-post-id="${post.id}" onclick="window.handleEditPost('${post.id}')" title="Editar">
+              <button class="owner-action-btn edit-btn" data-post-id="${post.id}" onclick="window.handleEditPost('${post.id}')" title="Editar" aria-label="Editar publicación">
                 ${icons.edit}
               </button>
-              <button class="owner-action-btn delete-btn" data-post-id="${post.id}" onclick="window.handleDeletePost('${post.id}')" title="Eliminar">
+              <button class="owner-action-btn delete-btn" data-post-id="${post.id}" onclick="window.handleDeletePost('${post.id}')" title="Eliminar" aria-label="Eliminar publicación">
                 ${icons.trash}
               </button>
             </div>
@@ -1169,14 +1171,14 @@ function renderPostDetail(postId) {
           </div>
         ` : ''}
         <div class="post-actions">
-          <button class="action-btn vote-up ${voteState === 1 ? 'active' : ''}" data-post-id="${post.id}" data-vote="1" onclick="window.handleVote('${post.id}', 1)">
+          <button class="action-btn vote-up ${voteState === 1 ? 'active' : ''}" data-post-id="${post.id}" data-vote="1" aria-label="Votar positivo" aria-pressed="${voteState === 1 ? 'true' : 'false'}" onclick="window.handleVote('${post.id}', 1)">
             ${icons.like}
             <span>${post.voteCount || 0}</span>
           </button>
-          <button class="action-btn vote-down ${voteState === -1 ? 'active' : ''}" data-post-id="${post.id}" data-vote="-1" onclick="window.handleVote('${post.id}', -1)">
+          <button class="action-btn vote-down ${voteState === -1 ? 'active' : ''}" data-post-id="${post.id}" data-vote="-1" aria-label="Votar negativo" aria-pressed="${voteState === -1 ? 'true' : 'false'}" onclick="window.handleVote('${post.id}', -1)">
             ${icons.dislike}
           </button>
-          <button class="action-btn save-btn ${isSaved ? 'active' : ''}" data-post-id="${post.id}" onclick="window.handleSave('${post.id}')">
+          <button class="action-btn save-btn ${isSaved ? 'active' : ''}" data-post-id="${post.id}" aria-label="Guardar publicación" aria-pressed="${isSaved ? 'true' : 'false'}" onclick="window.handleSave('${post.id}')">
             ${isSaved ? icons.bookmarkFilled : icons.bookmark}
             <span>${savedCount}</span>
           </button>
@@ -1752,6 +1754,7 @@ window.handleSave = async (postId) => {
           countSpan.textContent = data.savedCount || 0;
         }
         saveBtn.classList.toggle('active', data.saved);
+        saveBtn.setAttribute('aria-pressed', String(Boolean(data.saved)));
       }
 
       if (currentView === 'profile' && currentProfileTab === 'saved') {
