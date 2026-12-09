@@ -43,4 +43,7 @@ public class User {
 
     @Builder.Default
     private List<String> savedPosts = new ArrayList<>();
+
+    @Builder.Default
+    private Role role = Role.USER;
 }

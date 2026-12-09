@@ -1,5 +1,6 @@
 package com.voidforum.infrastructure.persistence.entity;
 
+import com.voidforum.domain.model.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -53,4 +54,7 @@ public class UserDocument {
 
     @Builder.Default
     private List<String> savedPosts = new ArrayList<>();
+
+    @Builder.Default
+    private Role role = Role.USER;
 }

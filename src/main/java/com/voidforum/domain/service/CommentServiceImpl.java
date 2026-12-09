@@ -1,6 +1,7 @@
 package com.voidforum.domain.service;
 
 import com.voidforum.domain.model.Comment;
+import com.voidforum.domain.model.Role;
 import com.voidforum.domain.model.User;
 import com.voidforum.domain.port.in.CommentUseCase;
 import com.voidforum.domain.port.out.CommentRepositoryPort;
@@ -86,7 +87,7 @@ public class CommentServiceImpl implements CommentUseCase {
         Comment comment = commentRepositoryPort.findById(commentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Comentario no encontrado"));
 
-        if (!comment.getAuthorUsername().equals(username)) {
+        if (!comment.getAuthorUsername().equals(username) && !isModeratorOrAdmin(username)) {
             throw new ForbiddenException("No tienes permiso para borrar este comentario");
         }
 
@@ -121,6 +122,12 @@ public class CommentServiceImpl implements CommentUseCase {
                 postRepositoryPort.save(post);
             });
         }
+    }
+
+    private boolean isModeratorOrAdmin(String username) {
+        return userRepositoryPort.findByUsername(username)
+                .map(u -> u.getRole() == Role.MODERATOR || u.getRole() == Role.ADMIN)
+                .orElse(false);
     }
 
     @Override

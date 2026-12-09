@@ -61,7 +61,7 @@ public class AuthServiceImpl implements AuthUseCase {
             throw new UnauthorizedException("Usuario o contraseña incorrectos");
         }
 
-        String token = jwtService.generateToken(user.getUsername());
+        String token = jwtService.generateToken(user.getUsername(), user.getRole());
 
         return Map.of(
                 "token", token,
