@@ -52,11 +52,7 @@ public class VoteServiceImpl implements VoteUseCase {
 
         if ("post".equals(targetType)) {
             postRepositoryPort.findById(targetId).ifPresent(post -> {
-                long newVoteCount = voteRepositoryPort.findAllByTargetIdAndTargetType(targetId, "post")
-                        .stream()
-                        .filter(v -> v.getValue() == 1)
-                        .count();
-                post.setVoteCount((int) newVoteCount);
+                post.setVoteCount(getVoteCount(targetId, "post"));
                 postRepositoryPort.save(post);
             });
         }
@@ -182,7 +178,7 @@ public class VoteServiceImpl implements VoteUseCase {
 
     private int getVoteCount(String targetId, String targetType) {
         List<Vote> votes = voteRepositoryPort.findAllByTargetIdAndTargetType(targetId, targetType);
-        return (int) votes.stream().filter(v -> v.getValue() == 1).count();
+        return votes.stream().mapToInt(Vote::getValue).sum();
     }
 
     @Override
