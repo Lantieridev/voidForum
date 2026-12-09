@@ -19,7 +19,7 @@ jobs:
           java-version: '17'
           distribution: temurin
           cache: maven
-      - run: mvn -B test
+      - run: mvn -B verify
 
   frontend:
     runs-on: ubuntu-latest
