@@ -75,8 +75,9 @@ export const authApi = {
 };
 
 export const postsApi = {
-  getAll: async () => {
-    return request('/posts');
+  getAll: async (page = 0, size = 20) => {
+    const data = await request(`/posts?page=${page}&size=${size}`);
+    return Array.isArray(data) ? data : (data?.content ?? []);
   },
 
   create: async (content, tags = [], title = '') => {
