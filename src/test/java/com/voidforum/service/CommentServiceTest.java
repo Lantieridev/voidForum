@@ -132,14 +132,39 @@ class CommentServiceTest {
     void deleteComment_deletesTheCommentAndItsReplies_andDecrementsPostCommentCount() {
         Comment comment = Comment.builder().id("c1").postId("post-1").authorUsername("martin").build();
         when(commentRepositoryPort.findById("c1")).thenReturn(Optional.of(comment));
+        when(commentRepositoryPort.findByParentCommentId("c1")).thenReturn(List.of());
         Post post = Post.builder().id("post-1").commentCount(3).build();
         when(postRepositoryPort.findById("post-1")).thenReturn(Optional.of(post));
 
         commentService.deleteComment("c1", "martin");
 
-        verify(commentRepositoryPort).deleteAllByParentCommentId("c1");
+        verify(voteRepositoryPort).deleteAllByTargetIdAndTargetType("c1", "comment");
         verify(commentRepositoryPort).deleteById("c1");
         verify(postRepositoryPort).save(argThat(p -> p.getCommentCount() == 2));
+    }
+
+    @Test
+    void deleteComment_deletesDeeplyNestedRepliesAndOrphanedVotes() {
+        Comment root = Comment.builder().id("c1").postId("post-1").authorUsername("martin").build();
+        Comment reply1 = Comment.builder().id("c2").postId("post-1").parentCommentId("c1").authorUsername("ana").build();
+        Comment reply2 = Comment.builder().id("c3").postId("post-1").parentCommentId("c2").authorUsername("luis").build();
+
+        when(commentRepositoryPort.findById("c1")).thenReturn(Optional.of(root));
+        when(commentRepositoryPort.findByParentCommentId("c1")).thenReturn(List.of(reply1));
+        when(commentRepositoryPort.findByParentCommentId("c2")).thenReturn(List.of(reply2));
+        when(commentRepositoryPort.findByParentCommentId("c3")).thenReturn(List.of());
+        Post post = Post.builder().id("post-1").commentCount(2).build();
+        when(postRepositoryPort.findById("post-1")).thenReturn(Optional.of(post));
+
+        commentService.deleteComment("c1", "martin");
+
+        verify(voteRepositoryPort).deleteAllByTargetIdAndTargetType("c1", "comment");
+        verify(voteRepositoryPort).deleteAllByTargetIdAndTargetType("c2", "comment");
+        verify(voteRepositoryPort).deleteAllByTargetIdAndTargetType("c3", "comment");
+        verify(commentRepositoryPort).deleteById("c1");
+        verify(commentRepositoryPort).deleteById("c2");
+        verify(commentRepositoryPort).deleteById("c3");
+        verify(postRepositoryPort).save(argThat(p -> p.getCommentCount() == 1));
     }
 
     @Test

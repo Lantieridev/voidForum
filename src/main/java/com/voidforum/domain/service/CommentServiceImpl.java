@@ -15,7 +15,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -88,8 +93,26 @@ public class CommentServiceImpl implements CommentUseCase {
         String postId = comment.getPostId();
         boolean isRootComment = comment.getParentCommentId() == null || comment.getParentCommentId().isEmpty();
 
-        commentRepositoryPort.deleteAllByParentCommentId(commentId);
-        commentRepositoryPort.deleteById(commentId);
+        List<String> idsToDelete = new ArrayList<>();
+        Deque<String> queue = new ArrayDeque<>();
+        Set<String> seen = new HashSet<>();
+        queue.add(commentId);
+        seen.add(commentId);
+
+        while (!queue.isEmpty()) {
+            String currentId = queue.poll();
+            idsToDelete.add(currentId);
+            for (Comment child : commentRepositoryPort.findByParentCommentId(currentId)) {
+                if (seen.add(child.getId())) {
+                    queue.add(child.getId());
+                }
+            }
+        }
+
+        for (String id : idsToDelete) {
+            voteRepositoryPort.deleteAllByTargetIdAndTargetType(id, "comment");
+            commentRepositoryPort.deleteById(id);
+        }
 
         if (isRootComment) {
             postRepositoryPort.findById(postId).ifPresent(post -> {
