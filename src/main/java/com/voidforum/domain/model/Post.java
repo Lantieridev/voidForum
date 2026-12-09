@@ -14,6 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 public class Post {
     private String id;
+    private String title;
     private String content;
     private String authorUsername;
     private String authorId;

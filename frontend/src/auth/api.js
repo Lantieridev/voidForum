@@ -79,17 +79,17 @@ export const postsApi = {
     return request('/posts');
   },
 
-  create: async (content, tags = []) => {
+  create: async (content, tags = [], title = '') => {
     return request('/posts', {
       method: 'POST',
-      body: JSON.stringify({ content, tags }),
+      body: JSON.stringify({ title, content, tags }),
     });
   },
 
-  update: async (id, content, tags) => {
+  update: async (id, content, tags, title = '') => {
     return request(`/posts/${id}`, {
       method: 'PUT',
-      body: JSON.stringify({ content, tags }),
+      body: JSON.stringify({ title, content, tags }),
     });
   },
 
