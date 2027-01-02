@@ -206,8 +206,9 @@ export const followApi = {
     return request('/users/me/following');
   },
 
-  getFeed: async () => {
-    return request('/posts/feed');
+  getFeed: async (page = 0, size = 20) => {
+    const data = await request(`/posts/feed?page=${page}&size=${size}`);
+    return Array.isArray(data) ? data : (data?.content ?? []);
   },
 };
 
